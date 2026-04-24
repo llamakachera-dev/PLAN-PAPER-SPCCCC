@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SPCC · Flujo Certificación | Skeuomorphic Interactive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #F4F7FB;
+            font-family: 'Inter', system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 2rem 1.5rem;
+            color: #1e2a3e;
+        }
+
+        /* skeuomorphism 2.0 base - texturas y sombras orgánicas */
+        .skeuo-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: #F4F7FB;
+            border-radius: 2.5rem;
+            box-shadow: 20px 20px 35px rgba(0, 0, 0, 0.05), -8px -8px 20px rgba(255, 255, 255, 0.7);
+            transition: all 0.2s;
+            overflow: hidden;
+        }
+
+        /* header profundo #1A237E con relieve */
+        .skeuo-header {
+            background: linear-gradient(145deg, #1A237E 0%, #0f154f 100%);
+            padding: 2rem 2rem 1.5rem;
+            color: white;
+            box-shadow: inset 0 -2px 0 rgba(255,255,255,0.1), 0 8px 20px rgba(0,0,0,0.1);
+            border-bottom: 1px solid #2a348b;
+        }
+
+        .skeuo-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-shadow: 2px 2px 3px rgba(0,0,0,0.2);
+        }
+
+        .skeuo-header p {
+            margin-top: 0.6rem;
+            opacity: 0.85;
+            border-left: 3px solid #8FA3BF;
+            padding-left: 1rem;
+            font-weight: 400;
+        }
+
+        /* barra de herramientas interactiva */
+        .toolbar {
+            background: #DEE4ED;
+            padding: 1rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            border-bottom: 1px solid #cbd5e1;
+            box-shadow: inset 0 1px 0 white, 0 4px 8px rgba(0,0,0,0.02);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #F4F7FB;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.75rem;
+            color: #1A237E;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.05), -2px -2px 4px white;
+            font-family: inherit;
+        }
+
+        .filter-btn.active {
+            background: #1A237E;
+            color: white;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.2), inset -2px -2px 3px #2a348b, 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: #F4F7FB;
+            border: none;
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #1A237E;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.08), -3px -3px 6px white;
+            transition: 0.1s;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.96);
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .step-counter {
+            background: #ffffffcc;
+            backdrop-filter: blur(2px);
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1A237E;
+        }
+
+        /* panel de detalle actual */
+        .detail-panel {
+            margin: 1rem 2rem 0rem 2rem;
+            background: rgba(255,255,240,0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            border: 1px solid rgba(143,163,191,0.3);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.02), inset 0 1px 0 white;
+            transition: 0.2s;
+        }
+
+        .detail-title {
+            font-weight: 700;
+            color: #1A237E;
+            letter-spacing: -0.2px;
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+        }
+
+        .detail-desc {
+            font-size: 0.85rem;
+            color: #2c3e4e;
+            margin-top: 0.4rem;
+        }
+
+        /* flujo steps - estilo tarjetas esculpidas */
+        .flow-steps {
+            padding: 2rem 2rem 2rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .step-card {
+            display: flex;
+            gap: 1.2rem;
+            background: #FFFFFF;
+            border-radius: 1.3rem;
+            padding: 1.1rem 1.5rem;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 1px solid #DEE4ED;
+            box-shadow: 8px 8px 16px rgba(0, 0, 0, 0.03), -4px -4px 12px rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            backdrop-filter: blur(1px);
+        }
+
+        .step-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 12px 14px 24px rgba(26, 35, 126, 0.08), -6px -6px 12px white;
+            border-color: #8FA3BF;
+        }
+
+        .step-card.active-step {
+            border-left: 6px solid #1A237E;
+            background: #FEFEFE;
+            box-shadow: 0 10px 20px rgba(26,35,126,0.15);
+            transform: scale(1.01);
+        }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+            background: #F4F7FB;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #1A237E;
+            box-shadow: inset 2px 2px 4px rgba(0,0,0,0.05), inset -2px -2px 4px white, 3px 4px 8px rgba(0,0,0,0.02);
+            transition: 0.1s;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #0c1a2b;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .step-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 0.5rem;
+            align-items: center;
+        }
+
+        .responsible-badge {
+            font-size: 0.7rem;
+            background: #DEE4ED;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #1A237E;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            box-shadow: inset 0 1px 0 white, 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .state-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            background: #EFF3F8;
+            font-weight: 500;
+            color: #1f5777;
+            border-left: 2px solid #8FA3BF;
+        }
+
+        /* filtro oculto */
+        .step-card.hidden-step {
+            display: none;
+        }
+
+        /* scroll suave */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1rem;
+            }
+            .step-card {
+                flex-direction: row;
+                padding: 0.9rem;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .detail-panel {
+                margin: 1rem 1rem;
+            }
+        }
+
+        .arrow-icon {
+            display: flex;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #8FA3BF;
+            margin: 0 0 0 2.5rem;
+            opacity: 0.7;
+        }
+
+        footer {
+            background: #DEE4ED;
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.7rem;
+            color: #2d4970;
+            border-top: 1px solid #c0cfdf;
+        }
+    </style>
+</head>
+<body>
+<div class="skeuo-container">
+    <div class="skeuo-header">
+        <h1>SPCC</h1>
+        <p>Flujo de gestión, verificación, impresión y entrega de certificados</p>
+    </div>
+
+    <div class="toolbar">
+        <div class="filter-group">
+            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn" data-filter="M">M</button>
+            <button class="filter-btn" data-filter="A-E">A-E</button>
+            <button class="filter-btn" data-filter="J">J</button>
+            <button class="filter-btn" data-filter="M-J">M-J</button>
+            <button class="filter-btn" data-filter="J-Y">J-Y</button>
+            <button class="filter-btn" data-filter="Todos">Todos</button>
+            <button class="filter-btn" data-filter="Responsable">Responsable SPCC</button>
+        </div>
+        
+    </div>
+
+    
+    <div class="flow-steps" id="flowStepsContainer">
+        <!-- Los pasos serán inyectados por JS para mantener control y consistencia -->
+    </div>
+    <footer>
+        Contact @srllamadev on X - Github - LinkedIn if you need support
+    </footer>
+</div>
+
+<script>
+    // Datos del flujo extraídos del plan
+    const stepsData = [
+        { id: 1, tarea: "Recepción de carpetas", responsable: "M", estado: null, descripcionLarga: "Acopio de expedientes físicos y digitales, verificación de recepción." },
+        { id: 2, tarea: "Revisión minuciosa de Carpetas (datos personales, requisitos, etc)", responsable: "A-E", estado: null, descripcionLarga: "Validación de documentación legal, requisitos de elegibilidad y consistencia." },
+        { id: 3, tarea: "Registro de carpetas recibidas (HR, Cite, fecha, remitente, departamento...)", responsable: "A-E", estado: "RECIBIDO", descripcionLarga: "Sistematización en plataforma con código único y trazabilidad." },
+        { id: 4, tarea: "Envío listado para Contrastación (RDA, títulos, SIE)", responsable: "M", estado: "VERIFICACIÓN/CONTRASTACIÓN", descripcionLarga: "Cotejo con bases externas y ministeriales." },
+        { id: 5, tarea: "Registro de observaciones (Comité) en el sistema SPCC", responsable: "M", estado: "OBSERVADO/APROBADO", descripcionLarga: "El comité ingresa dictámenes, puede aprobar o generar observaciones." },
+        { id: 6, tarea: "Envío de notas con los observados a las Direcciones Departamentales", responsable: "M", estado: "DEVUELTO", descripcionLarga: "Notificaciones formales con plazos para subsanar." },
+        { id: 7, tarea: "Entrega acta, formulario, lista de impresión", responsable: "M-J", estado: "PARA IMPRESIÓN", descripcionLarga: "Documentación lista para proceso de pre-impresión y validación gráfica." },
+        { id: 8, tarea: "Revisar Formulario y lista para impresión con la fotocopia de CI del postulante", responsable: "J-Y", estado: null, descripcionLarga: "Cruce previo a la impresión de certificados." },
+        { id: 9, tarea: "Imprimir certificados", responsable: "J", estado: "IMPRESO", descripcionLarga: "Tirada oficial en papel seguridad." },
+        { id: 10, tarea: "INFORME TÉCNICO para Firma digital", responsable: "J", estado: null, descripcionLarga: "Elaboración de documento técnico que avala la firma digital." },
+        { id: 11, tarea: "Recoger y verificar certificados con Firma Digital", responsable: "J", estado: null, descripcionLarga: "Validación de certificados ya firmados electrónicamente." },
+        { id: 12, tarea: "Pegado de fotos, Sticker de Seguridad y sello seco", responsable: "Todos", estado: null, descripcionLarga: "Elementos de autenticación física." },
+        { id: 13, tarea: "Firma y Sello responsable SPCC", responsable: "Responsable", estado: null, descripcionLarga: "Autorización final de la máxima instancia." },
+        { id: 14, tarea: "Fotocopia de los certificados", responsable: "Todos", estado: null, descripcionLarga: "Respaldo documental para archivo." },
+        { id: 15, tarea: "Colocado de la Fotocopia en sus respectiva carpeta", responsable: "Todos", estado: null, descripcionLarga: "Organización dentro de expediente digital/físico." },
+        { id: 16, tarea: "Planilla de entrega y recepción de certificados", responsable: "J", estado: null, descripcionLarga: "Formato de control para recepción por parte del postulante." },
+        { id: 17, tarea: "Envio Certificados con planillas a la Direcciones Departamentales de Educación", responsable: "M", estado: "CERTIFICADO ENVIADO", descripcionLarga: "Distribución oficial a sedes departamentales." },
+        { id: 18, tarea: "Etiquetado de carpetas para su archivo correspondiente", responsable: "Todos", estado: null, descripcionLarga: "Códigos de archivo definitivo." },
+        { id: 19, tarea: "Archivo de carpetas correctamente", responsable: "Todos", estado: null, descripcionLarga: "Conservación en custodia con estándares." },
+        { id: 20, tarea: "Recepción de planillas de entrega de certificado con la firma de postulante y registro de certificados entregados en sistema SPCC", responsable: "M", estado: "ENTREGADO", descripcionLarga: "Cierre del ciclo, actualización de estado final." }
+    ];
+
+    // Referencias DOM
+    const container = document.getElementById('flowStepsContainer');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const prevBtn = document.getElementById('prevStepBtn');
+    const nextBtn = document.getElementById('nextStepBtn');
+    const stepCounterSpan = document.getElementById('currentStepIdx');
+    const detailStepNum = document.getElementById('detailStepNum');
+    const detailDescription = document.getElementById('detailDescription');
+
+    let activeFilter = 'all';
+    let currentActiveStepId = 1;     // id del paso actual resaltado
+
+    // Renderizado de todos los pasos
+    function renderSteps() {
+        container.innerHTML = '';
+        stepsData.forEach(step => {
+            const stepDiv = document.createElement('div');
+            stepDiv.className = 'step-wrapper';
+            // comprobar visibilidad según filtro
+            let show = true;
+            if (activeFilter !== 'all') {
+                if (activeFilter === 'Responsable' && step.responsable !== 'Responsable') show = false;
+                else if (activeFilter === 'Todos' && step.responsable !== 'Todos') show = false;
+                else if (activeFilter !== 'Responsable' && activeFilter !== 'Todos' && !step.responsable.includes(activeFilter)) show = false;
+            }
+            const hiddenClass = !show ? 'hidden-step' : '';
+            
+            // flecha decorativa (excepto último)
+            const arrowHtml = step.id < 20 ? `<div class="arrow-icon">▼</div>` : '';
+            
+            // construir badge de estado si existe
+            let stateHtml = '';
+            if (step.estado) {
+                let extraClass = '';
+                if (step.estado.includes('RECIBIDO')) extraClass = 'estado-recibido';
+                else if (step.estado.includes('VERIFICACIÓN')) extraClass = 'estado-verif';
+                else if (step.estado.includes('OBSERVADO')) extraClass = 'estado-observado';
+                else if (step.estado.includes('DEVUELTO')) extraClass = 'estado-devuelto';
+                else if (step.estado.includes('IMPRESIÓN')) extraClass = 'estado-impresion';
+                else if (step.estado.includes('IMPRESO')) extraClass = 'estado-impresion';
+                else if (step.estado.includes('ENVIADO')) extraClass = 'estado-certificado';
+                else if (step.estado.includes('ENTREGADO')) extraClass = 'estado-entregado';
+                stateHtml = `<span class="state-badge ${extraClass}">📌 ESTADO: ${step.estado}</span>`;
+            }
+            
+            // Resaltado activo
+            const activeClass = (currentActiveStepId === step.id) ? 'active-step' : '';
+            
+            stepDiv.innerHTML = `
+                <div class="step-card ${activeClass} ${hiddenClass}" data-step-id="${step.id}" data-responsable="${step.responsable}">
+                    <div class="step-number">${step.id}</div>
+                    <div class="step-content">
+                        <div class="step-title">${escapeHtml(step.tarea)}</div>
+                        <div class="step-meta">
+                            <span class="responsible-badge">👤 Responsable: ${step.responsable}</span>
+                            ${stateHtml}
+                        </div>
+                        <div class="step-description" style="font-size:0.75rem; margin-top:6px; color:#4b6b82;">${step.descripcionLarga.substring(0, 100)}...</div>
+                    </div>
+                </div>
+                ${arrowHtml}
+            `;
+            container.appendChild(stepDiv);
+        });
+        
+        // Reasignar eventos click a cada tarjeta
+        document.querySelectorAll('.step-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const stepId = parseInt(card.dataset.stepId);
+                if (!isNaN(stepId)) {
+                    setActiveStep(stepId);
+                }
+            });
+        });
+        
+        // actualizar visibilidad según filtro después de render
+        applyFilterVisibility();
+    }
+    
+    function applyFilterVisibility() {
+        const allCards = document.querySelectorAll('.step-card');
+        allCards.forEach(card => {
+            const resp = card.dataset.responsable;
+            let show = false;
+            if (activeFilter === 'all') show = true;
+            else if (activeFilter === 'Responsable' && resp === 'Responsable') show = true;
+            else if (activeFilter === 'Todos' && resp === 'Todos') show = true;
+            else if (activeFilter !== 'Responsable' && activeFilter !== 'Todos' && resp && resp.includes(activeFilter)) show = true;
+            
+            if (!show) card.classList.add('hidden-step');
+            else card.classList.remove('hidden-step');
+        });
+    }
+    
+    // resaltar paso actual y actualizar panel de detalle
+    function setActiveStep(stepId) {
+        const step = stepsData.find(s => s.id === stepId);
+        if (!step) return;
+        currentActiveStepId = stepId;
+        // actualizar clases active-step
+        document.querySelectorAll('.step-card').forEach(card => {
+            const id = parseInt(card.dataset.stepId);
+            if (id === stepId) card.classList.add('active-step');
+            else card.classList.remove('active-step');
+        });
+        // actualizar contador
+        stepCounterSpan.innerText = stepId;
+        // actualizar panel detalle
+        detailStepNum.innerHTML = `📌 Paso ${step.id}: ${step.tarea.substring(0, 70)}`;
+        let estadoTexto = step.estado ? ` | Estado: ${step.estado}` : '';
+        detailDescription.innerHTML = `
+            <strong>Responsable:</strong> ${step.responsable} ${estadoTexto}<br>
+            <span style="display:inline-block; margin-top:6px;">📖 ${step.descripcionLarga}</span><br>
+            <small style="opacity:0.7;">🖱️ Paso interactivo – haz clic en otra tarjeta para explorar</small>
+        `;
+        
+        // scroll suave hacia la tarjeta activa
+        const activeCardElem = document.querySelector(`.step-card.active-step`);
+        if (activeCardElem) {
+            activeCardElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+    
+    function nextStep() {
+        let nextId = currentActiveStepId + 1;
+        if (nextId > 20) nextId = 20;
+        if (stepsData.find(s => s.id === nextId)) {
+            setActiveStep(nextId);
+        }
+    }
+    
+    function prevStep() {
+        let prevId = currentActiveStepId - 1;
+        if (prevId < 1) prevId = 1;
+        setActiveStep(prevId);
+    }
+    
+    // Filtros interactivos
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const filterValue = btn.dataset.filter;
+            activeFilter = filterValue;
+            renderSteps();  // re-render para actualizar dataset y flechas
+            // después de render, mantener paso activo si aún está visible, sino reseteamos al primero visible
+            let firstVisible = document.querySelector('.step-card:not(.hidden-step)');
+            if (firstVisible) {
+                let firstId = parseInt(firstVisible.dataset.stepId);
+                setActiveStep(firstId);
+            } else {
+                // si no hay ninguno, por seguridad
+                setActiveStep(1);
+            }
+        });
+    });
+    
+    // función auxiliar escape
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+    
+    // Inicialización y eventos de navegación
+    function init() {
+        renderSteps();
+        setActiveStep(1);
+        prevBtn.addEventListener('click', prevStep);
+        nextBtn.addEventListener('click', nextStep);
+    }
+    
+    init();
+    
+    // Añadir estilos adicionales para badges de estados que falten en CSS (skeumorphism)
+    const styleSheet = document.createElement("style");
+    styleSheet.textContent = `
+        .step-card .step-description {
+            transition: all 0.1s;
+        }
+        .step-card:hover .step-description {
+            color: #1a2b3c;
+        }
+        .state-badge.estado-recibido { background: #E3F0F5; border-left-color: #2680a8; }
+        .state-badge.estado-verif { background: #E9F0F9; border-left-color: #2c7da0; }
+        .state-badge.estado-observado { background: #FEF1E6; border-left-color: #e68a2e; }
+        .state-badge.estado-devuelto { background: #FFEBEE; border-left-color: #c73e2d; }
+        .state-badge.estado-impresion { background: #E7F3FA; border-left-color: #3c90b0; }
+        .state-badge.estado-certificado { background: #E0F2F1; border-left-color: #2c9c7c; }
+        .state-badge.estado-entregado { background: #DCF2EA; border-left-color: #278a64; }
+        .arrow-icon {
+            font-size: 1.2rem;
+            color: #8FA3BF;
+            text-align: center;
+            margin: 0.2rem 0 0.2rem 2rem;
+            opacity: 0.6;
+            letter-spacing: 4px;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .step-card {
+            animation: fadeSlide 0.25s ease-out;
+        }
+        .filter-btn:active {
+            transform: scale(0.97);
+        }
+        .detail-panel {
+            background: #fefefdd9;
+            backdrop-filter: blur(12px);
+        }
+        body {
+            background: #F4F7FB;
+        }
+    `;
+    document.head.appendChild(styleSheet);
+</script>
+</body>
+</html>
